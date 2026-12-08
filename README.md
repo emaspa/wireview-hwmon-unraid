@@ -172,7 +172,7 @@ wireviewctl top --host 192.168.1.50
 
 ## Supported Unraid versions
 
-Pre-built packages cover every Unraid release since 7.2.3, plus the 7.4.0 beta and release candidates, and kernel 6.18.59, which no Unraid release ships yet. The plugin downloads the package matching your running kernel.
+Pre-built packages cover every Unraid release since 7.2.3, plus the 7.4.0 beta and release candidates, kernel 6.18.59, which no Unraid release ships, and kernel 6.18.67 for an upcoming Unraid release. The plugin downloads the package matching your running kernel.
 
 | Unraid | Kernel |
 |---|---|
@@ -190,6 +190,7 @@ Pre-built packages cover every Unraid release since 7.2.3, plus the 7.4.0 beta a
 | unreleased | 6.18.59-Unraid |
 | 7.3.5, 7.4.0 | 6.18.60-Unraid |
 | 7.3.6, 7.4.1 | 6.18.64-Unraid |
+| upcoming release | 6.18.67-Unraid |
 
 Check the [releases page](https://github.com/emaspa/wireview-hwmon-unraid/releases) for all available packages.
 
