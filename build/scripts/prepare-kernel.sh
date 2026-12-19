@@ -29,6 +29,25 @@ echo "=== Preparing kernel headers for Unraid ${UNRAID_VERSION} ==="
 
 ICH777_URL_FOR() { echo "https://github.com/ich777/unraid_kernel/releases/download/$1/linux-$1.tar.xz"; }
 
+# Download the kernel.org source of KVER (e.g. 6.18.68-Unraid) into the
+# cache unless it is there; prints the tarball path.
+kernel_org_tar() {
+    local base major tar
+    base=$(echo "$1" | sed 's/-.*$//')
+    major=$(echo "$base" | cut -d. -f1)
+    tar="$CACHE_DIR/linux-${base}.tar.xz"
+    if [ ! -f "$tar" ]; then
+        echo "Downloading kernel source ${base} from kernel.org..." >&2
+        wget -q -O "$tar" \
+            "https://cdn.kernel.org/pub/linux/kernel/v${major}.x/linux-${base}.tar.xz" || {
+            rm -f "$tar"
+            echo "ERROR: could not download linux-${base}.tar.xz from kernel.org" >&2
+            exit 1
+        }
+    fi
+    echo "$tar"
+}
+
 # Download the Unraid release image and read the kernel version from it.
 # Sets KVER; leaves the extracted modules tree (with the shipped kernel
 # config, when the release has one) under $WORK_DIR/modules.
@@ -187,6 +206,21 @@ if [ -n "$KERNEL_TAR" ] && [ -f "$KERNEL_TAR" ]; then
     echo "Extracting pre-configured kernel source..."
     tar xf "$KERNEL_TAR" -C "$KSRC"
 
+    # Some of ich777's archives (6.18.68-Unraid) hold only Unraid's .config,
+    # System.map, its md driver and patches, not the kernel tree. Put the
+    # kernel.org tree under them. The patches are left out: they touch
+    # drivers this module does not use, and the kernel has no module
+    # versioning (CONFIG_MODVERSIONS off), so a module built against this
+    # tree and .config loads on the Unraid kernel; its vermagic is checked
+    # after the build.
+    if [ ! -f "$KSRC/Makefile" ] && [ -f "$KSRC/.config" ]; then
+        echo "The pre-configured source has Unraid's config but no kernel tree;"
+        echo "adding the kernel.org tree under it."
+        ORG_TAR=$(kernel_org_tar "$KVER")
+        tar xf "$ORG_TAR" -C "$KSRC" --strip-components=1
+        tar xf "$KERNEL_TAR" -C "$KSRC"
+    fi
+
     if [ ! -f "$KSRC/.config" ]; then
         echo "ERROR: Pre-configured kernel source has no .config — archive may be corrupt"
         exit 1
@@ -208,14 +242,7 @@ else
     fi
 
     BASE_KVER=$(echo "$KVER" | sed 's/-.*$//')
-    MAJOR_VER=$(echo "$BASE_KVER" | cut -d. -f1)
-
-    KERNEL_TAR="$CACHE_DIR/linux-${BASE_KVER}.tar.xz"
-    if [ ! -f "$KERNEL_TAR" ]; then
-        echo "Downloading kernel source ${BASE_KVER} from kernel.org..."
-        wget -q --show-progress -O "$KERNEL_TAR" \
-            "https://cdn.kernel.org/pub/linux/kernel/v${MAJOR_VER}.x/linux-${BASE_KVER}.tar.xz"
-    fi
+    KERNEL_TAR=$(kernel_org_tar "$KVER")
 
     echo "Extracting kernel source..."
     cd "$WORK_DIR"

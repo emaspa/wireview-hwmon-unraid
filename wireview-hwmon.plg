@@ -2,7 +2,7 @@
 <!DOCTYPE PLUGIN [
   <!ENTITY name      "wireview-hwmon">
   <!ENTITY author    "emaspa">
-  <!ENTITY version   "0.17.1">
+  <!ENTITY version   "0.17.2">
   <!ENTITY repo      "https://github.com/emaspa/wireview-hwmon-unraid">
   <!ENTITY pluginURL "&repo;/raw/main/wireview-hwmon.plg">
   <!ENTITY support   "https://forums.unraid.net/topic/197481-plugin-support-wireview-pro-ii-gpu-power-monitor-wireview-hwmon/">
@@ -14,6 +14,11 @@
   icon="bolt" min="7.2.0">
 
   <CHANGES>
+## 0.17.2
+- Package for kernel 6.18.68-Unraid, the kernel of Unraid 7.3.7-rc.1 and
+  7.4.2-rc.1. The 6.18.67 package of 0.17.1 is gone: no Unraid release
+  shipped that kernel.
+
 ## 0.17.1
 - Package for kernel 6.18.67-Unraid, ahead of the Unraid release that
   ships it, so the plugin installs on that release from day one.
