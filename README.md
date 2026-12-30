@@ -8,8 +8,8 @@ Based on the [wireview-hwmon](https://github.com/emaspa/wireview-hwmon) project.
 
 ## Requirements
 
-- Unraid 7.2.3 or later; a Noctua Edition works the same
-- One or more Thermal Grizzly WireView Pro II connected via USB to the Unraid host (not passed through to a VM); up to 8
+- Unraid 7.2.3 or later
+- One or more Thermal Grizzly WireView Pro II (the Noctua Edition works the same) or WireView II connected via USB to the Unraid host (not passed through to a VM); up to 8
 
 ## Installation
 
@@ -71,6 +71,15 @@ Under **Settings > Utilities > WireView Pro II**, the plugin provides:
 - NVM controls (save/load/factory reset)
 - Clear faults
 - **Network (LAN)** - publish this server's WireView on the LAN and (with a secret) accept authenticated remote writes/config. See below.
+
+## WireView II
+
+The WireView II and the WireView II Phanteks Edition show their readings on the
+dashboard tile and are covered by the fault alerts. Their configuration differs
+from the Pro II's, so the settings page does not edit it; `wireviewctl
+read-config`, `write-config`, `nvm` and `clear-faults` work from a terminal. No
+unit was available for testing: if yours reads wrong, please open an issue with
+the output of `wireviewctl info` and `wireviewctl sensors`.
 
 ## Several WireViews
 
@@ -190,6 +199,7 @@ Pre-built packages cover every Unraid release since 7.2.3, plus the 7.4.0 beta a
 | 7.3.5, 7.4.0 | 6.18.60-Unraid |
 | 7.3.6, 7.4.1 | 6.18.64-Unraid |
 | 7.3.7-rc.1, 7.4.2-rc.1 | 6.18.68-Unraid |
+| 7.3.7-rc.2, 7.4.2-rc.2 | 6.18.71-Unraid |
 
 Check the [releases page](https://github.com/emaspa/wireview-hwmon-unraid/releases) for all available packages.
 

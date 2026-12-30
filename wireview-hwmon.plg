@@ -2,11 +2,11 @@
 <!DOCTYPE PLUGIN [
   <!ENTITY name      "wireview-hwmon">
   <!ENTITY author    "emaspa">
-  <!ENTITY version   "0.17.2">
+  <!ENTITY version   "0.18.0">
   <!ENTITY repo      "https://github.com/emaspa/wireview-hwmon-unraid">
   <!ENTITY pluginURL "&repo;/raw/main/wireview-hwmon.plg">
   <!ENTITY support   "https://forums.unraid.net/topic/197481-plugin-support-wireview-pro-ii-gpu-power-monitor-wireview-hwmon/">
-  <!ENTITY launch    "Utilities/WireviewHwmon">
+  <!ENTITY launch    "Utilities/wireview-hwmon">
 ]>
 
 <PLUGIN name="&name;" author="&author;" version="&version;"
@@ -14,6 +14,22 @@
   icon="bolt" min="7.2.0">
 
   <CHANGES>
+## 0.18.0
+- Package for kernel 6.18.71-Unraid, the kernel of Unraid 7.3.7-rc.2 and
+  7.4.2-rc.2. Those releases had no package and the install failed with
+  "Failed to download".
+- Update to wireview-hwmon 2.0.2. `wireviewctl flash` works on a WireView
+  that is already in bootloader mode: it used to count one device as four
+  and refuse. Another device in DFU mode, such as a Coral Edge TPU, no
+  longer stops it.
+- The WireView II and the WireView II Phanteks Edition are supported:
+  readings, dashboard tile and fault alerts. Their settings cannot be
+  edited on the settings page yet. No unit was available for testing.
+- Fault notifications and the plugin's icon on the Plugins page open the
+  WireView settings page. They opened an empty page before.
+- wireviewctl: `sensors --format` prints one line from a template, with
+  `--watch` to repeat it and `--output` to write it to a file.
+
 ## 0.17.2
 - Package for kernel 6.18.68-Unraid, the kernel of Unraid 7.3.7-rc.1 and
   7.4.2-rc.1. The 6.18.67 package of 0.17.1 is gone: no Unraid release

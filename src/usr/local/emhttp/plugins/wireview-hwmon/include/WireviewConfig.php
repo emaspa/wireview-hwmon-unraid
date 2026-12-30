@@ -18,6 +18,14 @@ require_once __DIR__ . '/WireviewHwmon.php';
 
 header('Content-Type: application/json');
 
+// Config size in bytes => config version. The offsets below are the WireView
+// Pro II's; the WireView II has a 52-byte config of its own, which this page
+// neither shows nor writes.
+const WIREVIEW_PRO2_CONFIG_SIZES = [72 => 0, 74 => 1, 96 => 2];
+const WIREVIEW_II_CONFIG_SIZE = 52;
+const WIREVIEW_II_MESSAGE = 'The settings of a WireView II cannot be edited here yet. '
+    . 'Its readings and fault alerts work, and "wireviewctl clear-faults" in a terminal clears its faults.';
+
 // Byte offsets for device config struct (matches firmware with natural alignment)
 // Common to both V0 and V1
 define('OFF_CRC',                     0);  // uint16 LE
@@ -180,6 +188,10 @@ function handleRead() {
     global $ENUMS, $FAULT_BITS, $SCREEN_BITS, $WV_DEVICE;
 
     $hex = trim((string)shell_exec(wireviewctlCommand($WV_DEVICE, 'read-config') . ' 2>/dev/null'));
+    if (strlen($hex) === 2 * WIREVIEW_II_CONFIG_SIZE) {
+        echo json_encode(['error' => WIREVIEW_II_MESSAGE]);
+        return;
+    }
     if (empty($hex) || strlen($hex) < 140) {
         echo json_encode(['error' => 'Failed to read config from device']);
         return;
@@ -205,7 +217,7 @@ function handleRead() {
 
     $nbytes = count($bytes);
     // Auto-detect config version from size if mismatch
-    $sizeMap = [72 => 0, 74 => 1, 96 => 2];
+    $sizeMap = WIREVIEW_PRO2_CONFIG_SIZES;
     if (isset($sizeMap[$nbytes]) && $sizeMap[$nbytes] != $configVersion) {
         $configVersion = $sizeMap[$nbytes];
     }
@@ -312,6 +324,12 @@ function handleWrite(?array $input) {
     $bytes = hex2bytes($hex);
     if ($bytes === null) {
         echo json_encode(['error' => 'Invalid hex data']);
+        return;
+    }
+    // Pro II offsets only fit a Pro II config.
+    if (!isset(WIREVIEW_PRO2_CONFIG_SIZES[count($bytes)])) {
+        echo json_encode(['error' => count($bytes) === WIREVIEW_II_CONFIG_SIZE
+            ? WIREVIEW_II_MESSAGE : 'Unknown config size: ' . count($bytes) . ' bytes']);
         return;
     }
 

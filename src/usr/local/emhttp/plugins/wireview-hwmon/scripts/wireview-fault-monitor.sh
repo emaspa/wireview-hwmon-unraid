@@ -69,7 +69,7 @@ fault_names() {
 send_notify() {
     local importance="$1" subject="$2" desc="$3"
     if [ -x "$NOTIFY" ]; then
-        "$NOTIFY" -e "WireView Pro II" -s "$subject" -d "$desc" -i "$importance" -l "/Utilities/WireviewHwmon"
+        "$NOTIFY" -e "WireView Pro II" -s "$subject" -d "$desc" -i "$importance" -l "/Utilities/wireview-hwmon"
     fi
 }
 
